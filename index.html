@@ -36,6 +36,7 @@ h3{color:#75caff}
  border:9px solid #a5e0ff;
  box-shadow:0 0 35px #168fff,inset 0 0 25px white;
  cursor:pointer;user-select:none;transition:transform .1s;
+ touch-action:manipulation;
 }
 .coin:active{transform:scale(.92)}
 .coin span{font-size:75px;font-weight:900;color:#0754a0}
@@ -105,10 +106,8 @@ input{
  <h2>🔥 LAVELY TAP</h2>
  <div class="small">SIZNING UC BALANSINGIZ</div>
  <div class="balance" id="balance">0.0 UC</div>
-
  <div class="coin" id="coin" onclick="tap()"><span>UC</span></div>
  <div>👆 UC tangasini bosing!</div>
-
  <div class="panel">
   <div id="count">Bosishlar: 0 / 20</div><br>
   <div class="progress"><div class="fill" id="fill"></div></div>
@@ -130,7 +129,6 @@ input{
   <p class="small">O‘zingizga kerakli UC paketini tanlang</p>
   <div id="packages"></div>
  </div>
-
  <div class="panel">
   <h3>💳 UZCARD / HUMO</h3>
   <div class="cardnumber" id="cardNumber"></div>
@@ -151,23 +149,10 @@ input{
 <div id="profile" class="page">
  <div class="panel">
   <h2>👤 MENING PROFILIM</h2>
-  <div class="profile-item">
-   <span>Telegram ID</span>
-   <strong id="telegramId">—</strong>
-  </div>
-  <div class="profile-item">
-   <span>UC balansim</span>
-   <strong id="profileBalance">0.0 UC</strong>
-  </div>
-  <div class="profile-item">
-   <span>Jami bosishlar</span>
-   <strong id="profileTaps">0</strong>
-  </div>
-  <div class="profile-item">
-   <span>Taklif qilingan do‘stlar</span>
-   <strong id="profileReferrals">0</strong>
-  </div>
-
+  <div class="profile-item"><span>Telegram ID</span><strong id="telegramId">—</strong></div>
+  <div class="profile-item"><span>UC balansim</span><strong id="profileBalance">0.0 UC</strong></div>
+  <div class="profile-item"><span>Jami bosishlar</span><strong id="profileTaps">0</strong></div>
+  <div class="profile-item"><span>Taklif qilingan do‘stlar</span><strong id="profileReferrals">0</strong></div>
   <h3>🎁 DO‘ST TAKLIF QILISH</h3>
   <p class="small">Do‘stlaringizni taklif qiling!</p>
   <button onclick="share()">TAKLIF HAVOLASINI ULASHISH</button>
@@ -177,27 +162,16 @@ input{
 <div id="message"></div>
 
 <div class="bottom-menu">
- <button class="nav-btn active" onclick="showPage('home',this)">
-  <span class="emoji">🏠</span>ASOSIY
- </button>
- <button class="nav-btn" onclick="showPage('missionsPage',this)">
-  <span class="emoji">🎯</span>VAZIFALAR
- </button>
- <button class="nav-btn" onclick="showPage('shop',this)">
-  <span class="emoji">🛒</span>UC DO‘KON
- </button>
- <button class="nav-btn" onclick="showPage('top',this)">
-  <span class="emoji">🏆</span>TOP 10
- </button>
- <button class="nav-btn" onclick="showPage('profile',this)">
-  <span class="emoji">👤</span>PROFIL
- </button>
+ <button class="nav-btn active" onclick="showPage('home',this)"><span class="emoji">🏠</span>ASOSIY</button>
+ <button class="nav-btn" onclick="showPage('missionsPage',this)"><span class="emoji">🎯</span>VAZIFALAR</button>
+ <button class="nav-btn" onclick="showPage('shop',this)"><span class="emoji">🛒</span>UC DO‘KON</button>
+ <button class="nav-btn" onclick="showPage('top',this)"><span class="emoji">🏆</span>TOP 10</button>
+ <button class="nav-btn" onclick="showPage('profile',this)"><span class="emoji">👤</span>PROFIL</button>
 </div>
 
 <script>
 const CARD_NUMBER = "5614 6827 1051 3310";
 const CARD_NAME = "JAVLONBEK YUSUFJONOV";
-
 const API = "https://lavely-tap.onrender.com";
 
 const tg = window.Telegram && window.Telegram.WebApp
@@ -221,23 +195,16 @@ const packages = [
  {uc:8100,price:1755000}
 ];
 
-let currentBalance = 0;
-let currentTaps = 0;
-let currentReferrals = 0;
-let cooldownUntil = null;
-let tapBusy = false;
+let currentBalance=0;
+let currentTaps=0;
+let currentReferrals=0;
+let cooldownUntil=null;
+let tapBusy=false;
 
 function showPage(id,button){
- document.querySelectorAll(".page").forEach(p=>{
-  p.classList.remove("active");
- });
-
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById(id).classList.add("active");
-
- document.querySelectorAll(".nav-btn").forEach(b=>{
-  b.classList.remove("active");
- });
-
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
  button.classList.add("active");
  message("");
 
@@ -282,62 +249,44 @@ async function request(endpoint,body={}){
 async function loadBalance(){
  try{
   const data=await request("/balance");
-
   currentBalance=Number(data.balance || 0);
   currentTaps=Number(data.taps || 0);
   currentReferrals=Number(data.referral_count || 0);
   cooldownUntil=data.cooldown_until;
-
   render();
-
  }catch(e){
   message(e.message);
  }
 }
 
 function render(){
- document.getElementById("balance").textContent=
-  currentBalance.toFixed(1)+" UC";
-
- document.getElementById("count").textContent=
-  "Bosishlar: "+currentTaps+" / 20";
-
- document.getElementById("fill").style.width=
-  Math.min(currentTaps/20*100,100)+"%";
-
- document.getElementById("profileBalance").textContent=
-  currentBalance.toFixed(1)+" UC";
-
+ document.getElementById("balance").textContent=currentBalance.toFixed(1)+" UC";
+ document.getElementById("count").textContent="Bosishlar: "+currentTaps+" / 20";
+ document.getElementById("fill").style.width=Math.min(currentTaps/20*100,100)+"%";
+ document.getElementById("profileBalance").textContent=currentBalance.toFixed(1)+" UC";
  document.getElementById("profileTaps").textContent=currentTaps;
  document.getElementById("profileReferrals").textContent=currentReferrals;
 
  if(tg && tg.initDataUnsafe && tg.initDataUnsafe.user){
-  document.getElementById("telegramId").textContent=
-   tg.initDataUnsafe.user.id;
+  document.getElementById("telegramId").textContent=tg.initDataUnsafe.user.id;
  }
 
  const coin=document.getElementById("coin");
 
  if(cooldownUntil && new Date(cooldownUntil).getTime()>Date.now()){
   coin.classList.add("disabled");
-
-  let left=Math.ceil(
-   (new Date(cooldownUntil).getTime()-Date.now())/1000
-  );
-
+  let left=Math.ceil((new Date(cooldownUntil).getTime()-Date.now())/1000);
   document.getElementById("timer").textContent=
    "Qayta ochilishiga: "+Math.floor(left/3600)+" soat "+
    Math.floor((left%3600)/60)+" daqiqa";
  }else{
   coin.classList.remove("disabled");
-  document.getElementById("timer").textContent=
-   "Har bosishda +0.2 UC";
+  document.getElementById("timer").textContent="Har bosishda +0.2 UC";
  }
 }
 
 async function tap(){
  if(tapBusy) return;
-
  tapBusy=true;
  const coin=document.getElementById("coin");
  coin.style.opacity="0.6";
@@ -345,15 +294,9 @@ async function tap(){
  try{
   const result=await request("/tap");
 
-  if(result.balance!==undefined){
-   currentBalance=Number(result.balance);
-  }
-  if(result.taps!==undefined){
-   currentTaps=Number(result.taps);
-  }
-  if(result.cooldown_until!==undefined){
-   cooldownUntil=result.cooldown_until;
-  }
+  if(result.balance!==undefined) currentBalance=Number(result.balance);
+  if(result.taps!==undefined) currentTaps=Number(result.taps);
+  if(result.cooldown_until!==undefined) cooldownUntil=result.cooldown_until;
 
   render();
   message("+0.2 UC!");
@@ -361,7 +304,6 @@ async function tap(){
   if(result.balance===undefined || result.taps===undefined){
    await loadBalance();
   }
-
  }catch(e){
   message(e.message);
  }finally{
@@ -378,8 +320,8 @@ function showCard(){
 function copyCard(){
  if(navigator.clipboard && navigator.clipboard.writeText){
   navigator.clipboard.writeText(CARD_NUMBER)
-  .then(()=>message("Karta raqami nusxalandi!"))
-  .catch(()=>message("Karta raqamini qo‘lda nusxalang."));
+   .then(()=>message("Karta raqami nusxalandi!"))
+   .catch(()=>message("Karta raqamini qo‘lda nusxalang."));
  }else{
   message("Karta raqamini qo‘lda nusxalash.");
  }
@@ -388,18 +330,14 @@ function copyCard(){
 function renderPackages(){
  const area=document.getElementById("packages");
  area.innerHTML="";
-
  packages.forEach(item=>{
   const div=document.createElement("div");
   div.className="package";
-
   const info=document.createElement("span");
   info.textContent=item.uc+" UC — "+money(item.price);
-
   const btn=document.createElement("button");
   btn.textContent="OLISH";
   btn.onclick=()=>buyPackage(item);
-
   div.append(info,btn);
   area.appendChild(div);
  });
@@ -408,20 +346,13 @@ function renderPackages(){
 async function buyPackage(item){
  const pubgId=prompt("PUBG ID raqamingizni kiriting:");
  if(!pubgId) return;
-
  if(!/^[0-9]{5,30}$/.test(pubgId.trim())){
   message("PUBG ID noto‘g‘ri kiritildi.");
   return;
  }
-
- const receipt=prompt(
-  "To‘lov chekidagi tranzaksiya raqamini kiriting:"
- );
-
+ const receipt=prompt("To‘lov chekidagi tranzaksiya raqamini kiriting:");
  if(!receipt) return;
-
- if(!confirm(item.uc+" UC uchun "+money(item.price)+
-  " to‘lov qildingizmi?")) return;
+ if(!confirm(item.uc+" UC uchun "+money(item.price)+" to‘lov qildingizmi?")) return;
 
  try{
   await request("/order",{
@@ -429,9 +360,7 @@ async function buyPackage(item){
    pubg_id:pubgId.trim(),
    receipt:receipt.trim()
   });
-
   message("Buyurtmangiz qabul qilindi. Tekshiruv kutilmoqda!");
-
  }catch(e){
   message(e.message);
  }
@@ -440,25 +369,19 @@ async function buyPackage(item){
 async function loadLeaderboard(){
  const area=document.getElementById("leaderboard");
  area.textContent="Yuklanmoqda...";
-
  try{
   const data=await request("/leaderboard");
   area.innerHTML="";
-
   if(!data.players || !data.players.length){
    area.textContent="Hozircha o‘yinchilar yo‘q.";
    return;
   }
-
   data.players.forEach(p=>{
    const div=document.createElement("div");
    div.className="player";
-   div.textContent=p.rank+". "+p.name+" — "+
-    Number(p.balance).toFixed(1)+" UC";
-
+   div.textContent=p.rank+". "+p.name+" — "+Number(p.balance).toFixed(1)+" UC";
    area.appendChild(div);
   });
-
  }catch(e){
   area.textContent=e.message;
  }
@@ -471,14 +394,10 @@ function openMission(url,type){
   message("Vazifa havolasi topilmadi.");
   return;
  }
-
  try{
   if(tg){
-   if(type==="telegram"){
-    tg.openTelegramLink(url);
-   }else{
-    tg.openLink(url);
-   }
+   if(type==="telegram") tg.openTelegramLink(url);
+   else tg.openLink(url);
   }else{
    window.open(url,"_blank");
   }
@@ -489,15 +408,11 @@ function openMission(url,type){
 
 async function claimMission(missionId,button){
  if(button.disabled) return;
-
  button.disabled=true;
  button.textContent="TEKSHIRILMOQDA...";
 
  try{
-  const result=await request("/claim-mission",{
-   mission_id:missionId
-  });
-
+  const result=await request("/claim-mission",{mission_id:missionId});
   if(result.success){
    message("🎉 Tabriklaymiz! +"+result.reward+" UC balansingizga qo‘shildi!");
    await loadBalance();
@@ -507,7 +422,6 @@ async function claimMission(missionId,button){
    button.disabled=false;
    button.textContent="TEKSHIRISH";
   }
-
  }catch(e){
   message(e.message);
   button.disabled=false;
@@ -520,15 +434,33 @@ async function loadMissions(){
  area.textContent="Yuklanmoqda...";
 
  try{
-  const data=await request("/missions");
+  // MUHIM: /missions GET orqali ishlaydi.
+  const response=await fetch(API+"/missions",{
+   method:"GET",
+   headers:{"Accept":"application/json"}
+  });
+
+  let data;
+  try{
+   data=await response.json();
+  }catch(e){
+   throw new Error("Vazifalar serveridan javob olinmadi.");
+  }
+
+  if(!response.ok){
+   throw new Error(data.detail || "Vazifalarni yuklashda server xatosi.");
+  }
+
   area.innerHTML="";
 
-  if(!Array.isArray(data) || !data.length){
+  if(!Array.isArray(data) || data.length===0){
    area.textContent="Hozircha vazifalar yo‘q.";
    return;
   }
 
   data.forEach(m=>{
+   if(!m.active) return;
+
    const div=document.createElement("div");
    div.className="mission";
 
@@ -544,7 +476,9 @@ async function loadMissions(){
    actions.className="mission-actions";
 
    const joinBtn=document.createElement("button");
-   joinBtn.textContent="KANALGA OBUNA BO‘LISH";
+   joinBtn.textContent=m.mission_type==="instagram"
+    ? "INSTAGRAMNI OCHISH"
+    : "KANALGA OBUNA BO‘LISH";
    joinBtn.onclick=()=>openMission(m.url,m.mission_type);
 
    const checkBtn=document.createElement("button");
@@ -556,6 +490,10 @@ async function loadMissions(){
    area.appendChild(div);
   });
 
+  if(!area.children.length){
+   area.textContent="Hozircha faol vazifalar yo‘q.";
+  }
+
  }catch(e){
   area.textContent=e.message;
  }
@@ -563,9 +501,7 @@ async function loadMissions(){
 
 async function registerReferral(){
  if(!initData) return;
-
  const ref=new URLSearchParams(location.search).get("ref");
-
  if(!ref || !/^[0-9]+$/.test(ref)) return;
 
  try{
@@ -577,9 +513,7 @@ async function registerReferral(){
     body:JSON.stringify({initData})
    }
   );
-
   if(!response.ok) console.log(await response.text());
-
  }catch(e){
   console.log(e);
  }
@@ -590,12 +524,9 @@ function share(){
   message("Telegram bot ichidan kiring.");
   return;
  }
-
  const id=tg.initDataUnsafe.user.id;
  const link="https://t.me/LAVELYUC_BOT?start="+id;
- const shareLink=
-  "https://t.me/share/url?url="+encodeURIComponent(link);
-
+ const shareLink="https://t.me/share/url?url="+encodeURIComponent(link);
  tg.openTelegramLink(shareLink);
 }
 
