@@ -523,12 +523,12 @@ async function loadMissions(){
   const data=await request("/missions");
   area.innerHTML="";
 
-  if(!data.missions || !data.missions.length){
+  if(!Array.isArray(data) || !data.length){
    area.textContent="Hozircha vazifalar yo‘q.";
    return;
   }
 
-  data.missions.forEach(m=>{
+  data.forEach(m=>{
    const div=document.createElement("div");
    div.className="mission";
 
